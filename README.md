@@ -2,18 +2,15 @@
 
 E-commerce hecho con React + Vite, Firebase Firestore y Firebase Authentication.
 
-## Funcionalidades
+## Qué podés hacer en el sitio
 
-- **Inicio**: productos en oferta (consulta Firestore con `where('oferta', '==', true)`).
-- **Productos**: catálogo completo, con selector de cantidad (limitado por stock) y botón "Agregar al carrito".
-- **Nosotros**: equipo leído de la colección `equipo` de Firestore.
-- **Carrito** (`CarritoContext`): agregar, eliminar, vaciar, aplicar cupón. Se persiste en `localStorage`.
-- **Autenticación** (`AuthContext`): login y registro con Firebase Auth. La ruta `/gestion` está protegida.
-- **Gestión** (solo usuarios autenticados):
-  - Productos: alta, edición, listado y eliminación, con validaciones (nombre obligatorio, precio > 0, stock entero ≥ 0, URL de imagen válida).
-  - Cupones: alta y eliminación (`codigo` + `descuento` %).
-- Indicadores de carga y mensajes de error en todas las lecturas/escrituras.
-- Diseño responsivo con flexbox (`flex-wrap`).
+- **Inicio**: ver los productos en oferta del momento.
+- **Productos**: recorrer todo el catálogo, elegir la cantidad y agregar al carrito.
+- **Nosotros**: conocer al equipo de la tienda.
+- **Carrito**: ver lo que elegiste, quitar productos, vaciar el carrito y aplicar un cupón de descuento.
+- **Ingresar / Registrarse**: crear una cuenta o iniciar sesión con tu email y contraseña.
+- **Gestión** (solo con sesión iniciada): agregar, editar y eliminar productos, y crear o eliminar cupones.
+- Se adapta a celulares, tablets y computadoras.
 
 ## Instalación local
 
@@ -25,26 +22,9 @@ Requisitos: Node 18+ y un proyecto de Firebase.
    npm install
    ```
 
-2. En la consola de Firebase:
-   - Crear una app web y copiar su configuración.
-   - **Authentication → Sign-in method**: habilitar *Email/Password* y crear el usuario administrador.
-   - **Firestore Database**: crearla y, para empezar, usar reglas como estas:
+2. Copiar `.env.example` a `.env` y completar los valores `VITE_FIREBASE_*`.
 
-     ```
-     rules_version = '2';
-     service cloud.firestore {
-       match /databases/{database}/documents {
-         match /{col}/{doc} {
-           allow read: if true;
-           allow write: if request.auth != null && col in ['productos', 'cupones'];
-         }
-       }
-     }
-     ```
-
-3. Copiar `.env.example` a `.env` y completar los valores `VITE_FIREBASE_*`.
-
-4. Cargar datos iniciales en Firestore (`productos` y `cupones` también se pueden crear desde la sección Gestión; `equipo` se carga desde la consola de Firebase):
+3. Cargar datos iniciales en Firestore (`productos` y `cupones` también se pueden crear desde la sección Gestión; `equipo` se carga desde la consola de Firebase):
 
    | Colección   | Campos                                                                 |
    | ----------- | ---------------------------------------------------------------------- |
@@ -52,7 +32,7 @@ Requisitos: Node 18+ y un proyecto de Firebase.
    | `cupones`   | `codigo` (string, mayúsculas), `descuento` (number, 1–100)              |
    | `equipo`    | `nombre` (string), `rol` (string), `foto` (URL)                         |
 
-5. Ejecutar:
+4. Ejecutar:
 
    ```bash
    npm run dev       # http://localhost:5173
@@ -60,11 +40,24 @@ Requisitos: Node 18+ y un proyecto de Firebase.
    npm run preview   # previsualizar el build
    ```
 
-## Despliegue
+## Probar en local con Docker (sin Firebase)
 
-- **Netlify**: build `npm run build`, publish `dist`. `public/_redirects` ya resuelve las rutas del SPA.
-- **Vercel**: `vercel.json` ya incluye el rewrite.
-- En ambos, cargar las variables `VITE_FIREBASE_*` en la configuración del sitio y agregar el dominio publicado en *Authentication → Settings → Authorized domains*.
+Levanta el sitio, una API propia y una base Postgres con datos de ejemplo. No hace falta cuenta de Firebase ni archivo `.env`.
+
+```bash
+docker compose up --build
+```
+
+Abrir http://localhost:8080 e ingresar con:
+
+- **Usuario:** `admin@novashop.local`
+- **Clave:** `admin123`
+
+Cupones de ejemplo para el carrito: `BIENVENIDO10` y `NOVA20`.
+
+Para borrar los datos locales y empezar de cero: `docker compose down -v`.
+
+> En producción el sitio usa Firebase (Firestore + Authentication). El modo local se activa solo con Docker.
 
 ## Estructura
 
@@ -77,4 +70,3 @@ src/
   components/             # Layout, ItemListContainer, ProtectedRoute, admin/*
   pages/                  # Inicio, Productos, Nosotros, Carrito, Login, Gestion
 ```
-# entrega-react

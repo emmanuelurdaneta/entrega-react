@@ -1,0 +1,39 @@
+# Entorno LOCAL: sitio + API + Postgres (sin Firebase).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: novashop
+      POSTGRES_PASSWORD: novashop
+      POSTGRES_DB: novashop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novashop"]
+      interval: 3s
+      retries: 15
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://novashop:novashop@db:5432/novashop
+      JWT_SECRET: solo-para-desarrollo-local
+      ADMIN_EMAIL: admin@novashop.local
+      ADMIN_PASSWORD: admin123
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      args:
+        VITE_BACKEND: api
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
